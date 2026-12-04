@@ -1,0 +1,44 @@
+name: Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: HTML lint
+        run: npx --yes htmlhint index.html
+
+      - name: Build image
+        run: docker build -t lab-image .
+
+      - name: Smoke test container
+        run: |
+          docker run -d -p 8080:80 lab-image
+          sleep 3
+          curl -fsS localhost:8080 > page.html
+          grep "GitHub: kiinayek" page.html
+          echo "OK"
+
+  release:
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u kiinayek --password-stdin
+
+      - name: Build and push
+        run: |
+          docker build -t ghcr.io/kiinayek/kiinayek-ci-cd-lab:latest .
+          docker push ghcr.io/kiinayek/kiinayek-ci-cd-lab:latest
