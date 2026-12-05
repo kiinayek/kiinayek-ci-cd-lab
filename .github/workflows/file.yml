@@ -16,9 +16,9 @@ jobs:
 
             -name: testing_image
             run: |
-            docker run -d -p 8080:80 --name image1 labs_image
-            curl -fsS localhost:8080 > report.html
-            grep "Шапилова Екатерина" report.html
-            echo "OK"
-            
+                docker run -d --name image1 -p 8080:80 labs_image
+                curl -fsS localhost:8080 > report.html
+                grep "Шапилова Екатерина" report.html
+                echo "OK"
+
 
