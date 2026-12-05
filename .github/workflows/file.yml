@@ -1,0 +1,24 @@
+name: test
+
+on: [push]
+
+jobs:
+    first:
+        uses: action/checkout@v4
+
+        steps:
+
+            -name: html_lint
+            run: npm --yes htmlHint index.html
+
+            -name: build_image
+            run: docker build -t labs_image . 
+
+            -name: testing_image
+            run: |
+            docker run -d -p 8080:80 --name image1 labs_image
+            curl -fsS localhost:8080 > report.html
+            grep "Шапилова Екатерина" report.html
+            echo "OK"
+            
+
